@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    triggers {
+        pollSCM('H/2 * * * *')
+    }
+
     stages {
         stage('Checkout') {
             steps {
@@ -11,14 +15,22 @@ pipeline {
 
         stage('Verify') {
             steps {
-                echo 'AWS Jenkins Deployment Project'
+                echo 'Verifying project files'
                 sh 'ls -la'
             }
         }
 
-        stage('Complete') {
+        stage('Deploy') {
             steps {
-                echo 'Pipeline completed successfully!'
+                echo 'Deploying website to Nginx'
+                sh 'cp index.html /usr/share/nginx/html/index.html'
+            }
+        }
+
+        stage('Verify Deployment') {
+            steps {
+                sh 'curl -f http://localhost'
+                echo 'Website deployment successful!'
             }
         }
     }
